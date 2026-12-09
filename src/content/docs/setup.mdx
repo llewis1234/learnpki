@@ -30,8 +30,6 @@ The modules are written against **step CLI 0.31.0** and **step-ca 0.30.2**. The 
 
 The other tools come from Ubuntu 24.04: OpenSSL 3.0.13, nginx 1.24.0, FreeRADIUS 3.2.5, eapol_test 2.10 and OpenSSH 9.6. certbot comes from the Snap Store, so you get the current release.
 
-{/* UNVERIFIED: the multipass commands follow Canonical's documentation. The cloud-init file passed `cloud-init schema` and its install script ran on Ubuntu 24.04, but a full `multipass launch` has not been run yet. */}
-
 ## 1. Install Multipass
 
 <Tabs syncKey="os">
@@ -48,11 +46,12 @@ brew install --cask multipass
 </TabItem>
 <TabItem label="Windows">
 
-You need Windows 10 or 11 (Home, Pro or Enterprise), version 1809 or later. Turn on the **Virtual Machine Platform** Windows feature first.
+You need Windows 10 or 11 (Home, Pro or Enterprise), version 1809 or later.
 
-1. Download the installer from [canonical.com/multipass/install](https://canonical.com/multipass/install).
-2. Set your network to **Private**. Windows stops Multipass from starting on a public network.
-3. Run the installer, and allow it administrator access.
+1. Turn on the **Virtual Machine Platform** Windows feature, then restart your computer.
+2. Download the installer from [canonical.com/multipass/install](https://canonical.com/multipass/install).
+3. Set your network to **Private**. Windows stops Multipass from starting on a public network.
+4. Run the installer, and allow it administrator access.
 
 Run the `multipass` commands below in PowerShell or Command Prompt.
 
@@ -78,7 +77,15 @@ It prints the Multipass version.
 
 ## 2. Download the setup file
 
-Download <a href="/lab/cloud-init.yaml" download>cloud-init.yaml</a>. Save it in the folder where you'll open your terminal.
+Download <a href="/lab/cloud-init.yaml" download>cloud-init.yaml</a>. Most browsers save it to your Downloads folder.
+
+Open a terminal on your computer and go to that folder:
+
+```sh title="terminal"
+cd ~/Downloads
+```
+
+This works in macOS, Linux and PowerShell. In Command Prompt, run `cd %USERPROFILE%\Downloads` instead.
 
 This **cloud-init** file tells a new Ubuntu machine what to install on first boot. It's short. Read it before you run it, because it runs as root inside the VM. You'll see that it checks each step download against a known SHA-256 hash, the same idea as the [signature check in module 1](/guides/pki-foundations/).
 
@@ -111,6 +118,10 @@ multipass shell pki-lab
 ```
 
 Your prompt changes to `ubuntu@pki-lab`. Run every module command here, unless a module tells you otherwise.
+
+:::tip[Opening more terminals]
+Modules often ask you to open a second or third terminal. Each new terminal window starts on your own computer, not in the VM. Run `multipass shell pki-lab` in it first.
+:::
 
 ## 5. Check it worked
 
@@ -273,11 +284,19 @@ Each module shows the fix where it matters.
 
 Install the tools with [Homebrew](https://brew.sh). The `step` formula includes both `step` and `step-ca`:
 
-{/* UNVERIFIED: Homebrew formula names not tested on a clean Mac. */}
+{/* UNVERIFIED: formula names and the openssl@3 PATH step were checked against homebrew-core (step.rb builds step-ca; Aliases/openssl points to the keg-only openssl@3) on 2026-12-09, but not run on a clean Mac. */}
 
 ```sh title="terminal"
 brew install step openssl nginx certbot
 ```
+
+macOS has its own `openssl` command, which is LibreSSL. Homebrew doesn't replace it. Put Homebrew's OpenSSL first on your `PATH` for this shell:
+
+```sh title="terminal"
+export PATH="$(brew --prefix openssl@3)/bin:$PATH"
+```
+
+To keep it, add that line to `~/.zshrc`.
 
 Homebrew installs the latest release, which may be newer than the versions above.
 

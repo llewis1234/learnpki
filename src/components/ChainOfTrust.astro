@@ -1,6 +1,7 @@
 ---
 // Chain-of-trust explorer on the home page. Pick a certificate to see what it is and where it lives in the lab.
-// Without JavaScript, every panel shows, one after the other.
+// The first panel shows from the start, so nothing jumps when the script runs.
+// Without JavaScript, the <noscript> style shows every panel, one after the other.
 import Icon from './Icon.astro';
 
 const nodes = [
@@ -83,8 +84,14 @@ const nodes = [
 
 	<div class="panels">
 		{
-			nodes.map((n) => (
-				<section class="pf-card panel" role="tabpanel" id={`chain-panel-${n.id}`} aria-labelledby={`chain-tab-${n.id}`}>
+			nodes.map((n, i) => (
+				<section
+					class="pf-card panel"
+					role="tabpanel"
+					id={`chain-panel-${n.id}`}
+					aria-labelledby={`chain-tab-${n.id}`}
+					hidden={i !== 0}
+				>
 					<h3>
 						<span class={`dot ${n.id}`} aria-hidden="true" />
 						{n.title}
@@ -111,7 +118,7 @@ const nodes = [
 						</div>
 					</dl>
 					<div class="inspect">
-						<span class="inspect-label">Look inside it</span>
+						<span class="inspect-label">Look inside it, in the lab VM</span>
 						<code>step certificate inspect {n.file} --short</code>
 					</div>
 					<a class="more" href={n.href}>
@@ -122,6 +129,14 @@ const nodes = [
 		}
 	</div>
 </div>
+
+<noscript>
+	<style>
+		[data-chain] .panel[hidden] {
+			display: block;
+		}
+	</style>
+</noscript>
 
 <script>
 	for (const root of document.querySelectorAll<HTMLElement>('[data-chain]')) {

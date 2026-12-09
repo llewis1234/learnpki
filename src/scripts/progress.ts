@@ -5,7 +5,8 @@
  * - `[data-progress-slug]`        gets `data-done` when that lesson is complete.
  * - `nav.sidebar a[href]`         gets `data-done` when it links to a completed lesson.
  * - `[data-progress-bar]`         with `data-slugs="a b c"`: fills `[data-progress-fill]`,
- *                                 `[data-progress-count]` and `[data-progress-pct]`.
+ *                                 `[data-progress-count]` and `[data-progress-pct]`, and sets the
+ *                                 ARIA values on `[data-progress-track]`.
  * - `button[data-mark-complete]`  toggles the lesson named in its value.
  */
 
@@ -64,6 +65,11 @@ function apply() {
 		if (countEl) countEl.textContent = String(count);
 		const pctEl = bar.querySelector('[data-progress-pct]');
 		if (pctEl) pctEl.textContent = `${pct}%`;
+		const track = bar.querySelector<HTMLElement>('[data-progress-track]');
+		if (track) {
+			track.setAttribute('aria-valuenow', String(count));
+			track.setAttribute('aria-valuetext', `${count} of ${slugs.length} modules complete`);
+		}
 	});
 
 	document.querySelectorAll<HTMLButtonElement>('button[data-mark-complete]').forEach((btn) => {

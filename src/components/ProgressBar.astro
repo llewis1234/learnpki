@@ -10,7 +10,18 @@ const { slugs } = Astro.props;
 		<span><span data-progress-count>0</span> of {slugs.length} modules complete</span>
 		<span data-progress-pct>0%</span>
 	</div>
-	<div class="track"><div class="fill" data-progress-fill></div></div>
+	<div
+		class="track"
+		role="progressbar"
+		aria-label="Modules complete"
+		aria-valuemin="0"
+		aria-valuemax={slugs.length}
+		aria-valuenow="0"
+		aria-valuetext={`0 of ${slugs.length} modules complete`}
+		data-progress-track
+	>
+		<div class="fill" data-progress-fill></div>
+	</div>
 </div>
 
 <style>

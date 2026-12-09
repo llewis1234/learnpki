@@ -67,9 +67,11 @@ const { cards } = Astro.props;
 		margin-top: 1.25rem;
 	}
 	.flip {
-		height: 11rem;
+		display: block;
+		width: 100%;
 		padding: 0;
 		border: 0;
+		border-radius: var(--pf-radius);
 		background: none;
 		font: inherit;
 		color: inherit;
@@ -77,10 +79,14 @@ const { cards } = Astro.props;
 		cursor: pointer;
 		perspective: 1000px;
 	}
+	.flip:focus-visible {
+		outline: 2px solid var(--pf-primary);
+		outline-offset: 3px;
+	}
+	/* Both faces share one grid cell, so the card grows to fit the longer one instead of clipping it. */
 	.inner {
-		position: relative;
-		display: block;
-		height: 100%;
+		display: grid;
+		min-height: 11rem;
 		transform-style: preserve-3d;
 		transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
@@ -88,11 +94,11 @@ const { cards } = Astro.props;
 		transform: rotateY(180deg);
 	}
 	.face {
-		position: absolute;
-		inset: 0;
+		grid-area: 1 / 1;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
+		gap: 0.75rem;
 		padding: 1.15rem;
 		backface-visibility: hidden;
 		-webkit-backface-visibility: hidden;

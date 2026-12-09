@@ -7,6 +7,7 @@
 
 import { readdir, readFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { SITE_NAME, SITE_URL } from '../site.config.mjs';
 
@@ -83,7 +84,7 @@ function svg({ kicker, title, meta }) {
 }
 
 async function render(name, card) {
-	await sharp(Buffer.from(svg(card))).png().toFile(join(outDir.pathname, `${name}.png`));
+	await sharp(Buffer.from(svg(card))).png().toFile(join(fileURLToPath(outDir), `${name}.png`));
 	console.log(`public/og/${name}.png`);
 }
 

@@ -53,14 +53,14 @@ const oses = [
 			oses.map((o, i) => (
 				<div class="panel" role="tabpanel" id={`os-panel-${o.id}`} aria-labelledby={`os-tab-${o.id}`} hidden={i !== 0}>
 					<span class="step"># 1. Install Multipass</span>
-					{o.install.map((l) => (l.startsWith('#') ? <span class="note">{l}</span> : <code><span class="p">$</span> {l}</code>))}
+					{o.install.map((l) => (l.startsWith('#') ? <span class="note">{l}</span> : <code><span class="p" aria-hidden="true">$</span> {l}</code>))}
 					<span class="step"># 2. Launch the lab VM (download cloud-init.yaml first)</span>
 					<code>
-						<span class="p">$</span> {launch}
+						<span class="p" aria-hidden="true">$</span> {launch}
 					</code>
 					<span class="step"># 3. Open a shell in it</span>
 					<code>
-						<span class="p">$</span> {shell}
+						<span class="p" aria-hidden="true">$</span> {shell}
 					</code>
 				</div>
 			))

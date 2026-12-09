@@ -75,6 +75,7 @@ const terms = [...glossary].sort((a, b) => a.term.localeCompare(b.term));
 	.entry {
 		margin: 0;
 		padding: 1rem 1.15rem;
+		scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
 	}
 	dt {
 		font-family: var(--pf-font-display);
@@ -88,9 +89,6 @@ const terms = [...glossary].sort((a, b) => a.term.localeCompare(b.term));
 	.term-link:hover,
 	.term-link:focus-visible {
 		text-decoration: underline;
-	}
-	.entry {
-		scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
 	}
 	.entry:target {
 		outline: 2px solid var(--pf-primary);

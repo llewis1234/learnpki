@@ -25,7 +25,7 @@ cards:
 
 import Diagram from '../../../components/Diagram.astro';
 
-**EAP-TLS** is how many organisations let devices onto a network without passwords. The device presents a certificate, a RADIUS server checks it, and the switch or access point opens the port.
+**EAP-TLS** is how many organizations let devices onto a network without passwords. The device presents a certificate, a RADIUS server checks it, and the switch or access point opens the port.
 
 In this lab you'll build the server side with FreeRADIUS and test it with `eapol_test`. You don't need an access point. Everything runs in the [lab VM](/setup/).
 
@@ -81,7 +81,13 @@ sudo systemctl stop freeradius
 
 The default step-ca template gives every certificate both Server and Client Authentication. That's convenient, but loose. A laptop certificate should never be able to pose as your RADIUS server.
 
-Make two templates. Each one sets exactly one EKU. Create the server template:
+Make a working folder:
+
+```sh title="terminal"
+mkdir -p ~/pki-lab/eap && cd ~/pki-lab/eap
+```
+
+Make two templates there. Each one sets exactly one EKU. Create the server template:
 
 ```json title="wifi-server.tpl"
 {
@@ -134,12 +140,6 @@ pkill -HUP -x step-ca
 ```
 
 ## 3. Issue the server and client certificates
-
-Make a working folder:
-
-```sh title="terminal"
-mkdir -p ~/pki-lab/eap && cd ~/pki-lab/eap
-```
 
 Issue the RADIUS server certificate with the `wifi-server` provisioner:
 
@@ -270,7 +270,7 @@ Leave it running. Debug mode prints every step of every request. It's the best E
 
 `eapol_test` is a test build of the same supplicant Linux uses for Wi-Fi. It talks RADIUS directly, so it plays the device **and** the access point.
 
-Open a new terminal in `~/pki-lab/eap`. Create the supplicant config:
+Open a new terminal in the lab VM and run `cd ~/pki-lab/eap`. Create the supplicant config:
 
 ```text title="eaptls.conf"
 network={
@@ -430,7 +430,7 @@ eapol_test -c realm.conf -a 127.0.0.1 -s testing123
 (22) eap: Request is supposed to be proxied to Realm example.com. Not doing EAP.
 ```
 
-The sample `proxy.conf` defines a realm called `example.com`, so FreeRADIUS forwards the request instead of handling it. Real deployments use realms to route users between organisations, as eduroam does. Know where your identities go.
+The sample `proxy.conf` defines a realm called `example.com`, so FreeRADIUS forwards the request instead of handling it. Real deployments use realms to route users between organizations, as eduroam does. Know where your identities go.
 
 ## Connect real hardware
 
