@@ -1,8 +1,11 @@
 ---
 import Icon from './Icon.astro';
+import TrackArt from './TrackArt.astro';
+import { tracks } from '../data/lessons';
 
 const { id, data } = Astro.locals.starlightRoute.entry;
 const isLesson = id.startsWith('guides/') && data.module !== undefined;
+const track = tracks.find((t) => t.name === data.track);
 // The homepage renders its own <h1 id="_top"> inside its hero.
 const isHome = Astro.locals.starlightRoute.id === '';
 ---
@@ -11,7 +14,8 @@ const isHome = Astro.locals.starlightRoute.id === '';
 	isHome ? (
 		<span class="pf-no-title" hidden />
 	) : isLesson ? (
-		<div class="lesson-head">
+		<div class="lesson-head" style={track && `--tc: ${track.color}`}>
+			{track && <TrackArt name={track.name} class="lesson-art" />}
 			<span class="module">Module {String(data.module).padStart(2, '0')}</span>
 			<h1 id="_top">{data.title}</h1>
 			{data.summary && <p class="summary">{data.summary}</p>}
@@ -36,16 +40,25 @@ const isHome = Astro.locals.starlightRoute.id === '';
 		margin-top: 1rem;
 		font-size: var(--sl-text-h1);
 		line-height: var(--sl-line-height-headings);
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--sl-color-white);
 	}
 	.lesson-head h1 {
 		margin-top: 0.25rem;
 	}
 	.module {
-		font-family: var(--sl-font-mono);
-		font-size: 0.75rem;
-		color: var(--pf-primary);
+		font-weight: 600;
+		color: var(--tc, var(--pf-primary));
+	}
+	.lesson-head :global(.lesson-art) {
+		display: none;
+	}
+	@media (min-width: 40rem) {
+		.lesson-head :global(.lesson-art) {
+			display: block;
+			float: inline-end;
+			margin: 0 0 0.5rem 1.5rem;
+		}
 	}
 	.summary {
 		margin-top: 0.75rem;
@@ -65,7 +78,7 @@ const isHome = Astro.locals.starlightRoute.id === '';
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
-		font-size: 0.75rem;
+		font-size: 0.875rem;
 		color: var(--pf-muted);
 	}
 	.outline {

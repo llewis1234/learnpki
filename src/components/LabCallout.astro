@@ -29,9 +29,8 @@ const oses = [
 		<a class="pf-btn pf-btn-primary" href="/setup/">Set up your lab <Icon name="arrow" /></a>
 	</div>
 
-	<div class="pf-terminal term" data-os-term>
-		<div class="pf-terminal-bar">
-			<span class="pf-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+	<div class="pf-note pf-tape term" data-os-term>
+		<div class="term-bar">
 			<div class="os-tabs" role="tablist" aria-label="Your operating system">
 				{
 					oses.map((o, i) => (
@@ -105,16 +104,13 @@ const oses = [
 		padding: 1.25rem;
 		border: 1px solid var(--pf-border);
 		border-radius: var(--pf-radius-lg);
-		background:
-			radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--pf-primary) 10%, transparent), transparent 60%),
-			var(--pf-card);
+		background: var(--pf-card);
 	}
 	h2 {
-		margin-top: 0.75rem;
-		font-size: clamp(1.5rem, 3vw, 1.875rem);
-		font-weight: 700;
+		margin-top: 0.15rem;
+		font-size: clamp(1.7rem, 3.2vw, 2.1rem);
+		font-weight: 600;
 		line-height: 1.2;
-		letter-spacing: -0.02em;
 		color: var(--sl-color-white);
 	}
 	.copy p {
@@ -127,7 +123,7 @@ const oses = [
 		margin: 1.25rem 0 1.75rem;
 		padding: 0;
 		list-style: none;
-		font-size: 0.9rem;
+		font-size: 1rem;
 	}
 	li {
 		display: flex;
@@ -140,65 +136,68 @@ const oses = [
 		color: var(--pf-primary);
 	}
 	.term {
+		--tape-x: calc(50% - 2.5rem);
 		min-width: 0;
+	}
+	.term-bar {
+		padding: 1.1rem 1.25rem 0;
+		font-family: var(--sl-font);
+		font-size: 0.95rem;
 	}
 	.os-tabs {
 		display: flex;
 		gap: 0.25rem;
 	}
 	[role='tab'] {
-		border: 1px solid transparent;
-		border-radius: 0.4rem;
+		border: 0;
+		border-bottom: 2px solid transparent;
 		background: none;
-		color: #94a3b8;
+		color: var(--pf-muted);
 		padding: 0.2rem 0.6rem;
 		font: inherit;
 		cursor: pointer;
 	}
 	[role='tab']:hover {
-		color: #e2e8f0;
+		color: var(--sl-color-white);
 	}
 	[role='tab'][aria-selected='true'] {
-		border-color: #334155;
-		background: #1e293b;
-		color: #6ee7b7;
+		border-color: var(--pf-primary);
+		font-weight: 600;
+		color: var(--sl-color-white);
 	}
 	[role='tab']:focus-visible {
-		outline: 2px solid #34d399;
+		outline: 2px solid var(--pf-primary);
 		outline-offset: 1px;
 	}
 	.panel {
 		display: flex;
 		flex-direction: column;
 		gap: 0.35rem;
-		padding: 1.25rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.78rem;
-		line-height: 1.6;
+		padding: 1rem 1.25rem 1.4rem;
 	}
 	.panel[hidden] {
 		display: none;
 	}
 	.step {
 		margin-top: 0.6rem;
-		color: #94a3b8;
+		color: var(--pf-muted);
 	}
 	.step:first-child {
 		margin-top: 0;
 	}
 	.note {
-		color: #cbd5e1;
+		color: var(--sl-color-gray-2);
 	}
 	.panel code {
 		background: none;
 		padding: 0;
-		color: #f1f5f9;
+		color: var(--sl-color-white);
 		font-size: inherit;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
 	.p {
-		color: #34d399;
+		color: var(--pf-primary);
 		user-select: none;
 	}
 	@media (min-width: 40rem) {

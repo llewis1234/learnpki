@@ -99,20 +99,23 @@ const { cards } = Astro.props;
 		flex-direction: column;
 		justify-content: space-between;
 		gap: 0.75rem;
-		padding: 1.15rem;
+		padding: 0.8rem 1.15rem 1rem;
 		backface-visibility: hidden;
 		-webkit-backface-visibility: hidden;
 	}
 	.back {
 		transform: rotateY(180deg);
 		background: var(--pf-accent-bg);
-		border-color: color-mix(in oklab, var(--pf-primary) 35%, transparent);
+		border-color: color-mix(in srgb, var(--pf-primary) 35%, var(--pf-border));
 	}
+	/* The red rule at the top of an index card */
 	.label {
-		font-size: 0.65rem;
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		margin-inline: -1.15rem;
+		padding: 0 1.15rem 0.35rem;
+		border-bottom: 1.5px solid color-mix(in srgb, var(--pf-t-core) 55%, transparent);
+		font-family: var(--pf-font-hand);
+		font-size: 1.05rem;
+		line-height: 1.2;
 		color: var(--pf-primary);
 	}
 	.back .label {
@@ -120,14 +123,14 @@ const { cards } = Astro.props;
 	}
 	.text {
 		font-family: var(--pf-font-display);
-		font-size: 1.05rem;
+		font-size: 1.15rem;
 		font-weight: 500;
 		line-height: 1.35;
 		color: var(--sl-color-white);
 	}
 	.answer {
 		font-family: var(--sl-font);
-		font-size: 0.95rem;
+		font-size: 1rem;
 		font-weight: 400;
 	}
 	.text :global(code) {
@@ -138,7 +141,7 @@ const { cards } = Astro.props;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		font-size: 0.75rem;
+		font-size: 0.85rem;
 		color: var(--pf-muted);
 	}
 	@media (prefers-reduced-motion: reduce) {

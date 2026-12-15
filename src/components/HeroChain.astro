@@ -1,0 +1,218 @@
+---
+// The home page picture: three signed papers, each vouching for the next, and a typed note with a
+// real command and real output lines from module 3.
+import Seal from './Seal.astro';
+import inspect from '../content/docs/guides/issue-and-inspect.mdx?raw';
+import { excerpt } from '../data/excerpts';
+
+const note = excerpt(inspect, 'step certificate inspect web.crt --short', [/^ +Subject:/, /^ +Issuer:/, /^ +Valid from:/, /^ +to:/]);
+const papers = [
+	{ kind: 'root', title: 'Root CA', sub: 'kept offline', signer: 'itself' },
+	{ kind: 'mid', title: 'Intermediate CA', sub: 'signs every day', signer: 'the root' },
+	{ kind: 'leaf', title: 'Leaf certificate', sub: 'web.example.com', signer: 'the intermediate' },
+] as const;
+---
+
+<div class="art">
+	<div
+		class="scene"
+		role="img"
+		aria-label="Chain of trust. The root CA signs itself and the intermediate CA. The intermediate CA signs the leaf certificate for web.example.com. You trust the root, so you can trust the leaf."
+	>
+		{
+			papers.map((p) => (
+				<div class={`paper ${p.kind}`}>
+					<span class="mark">
+						<Seal kind={p.kind} />
+					</span>
+					<span class="title">{p.title}</span>
+					<span class="sub">{p.sub}</span>
+					<span class="sign">
+						<span class="by">signed by</span>
+						<span class="name">{p.signer}</span>
+					</span>
+				</div>
+			))
+		}
+		<svg class="threads" viewBox="0 0 560 430">
+			<path class="thread" d="M157 66c48-4 8 112 60 106"></path>
+			<path class="head" d="m207 163 11 8-9 10"></path>
+			<circle cx="155" cy="66" r="5"></circle>
+			<path class="thread" d="M352 160c50-4 8 116 58 110"></path>
+			<path class="head" d="m400 261 11 8-9 10"></path>
+			<circle cx="350" cy="160" r="5"></circle>
+			<path class="pointer" d="M222 38c-14-2-26 0-38 7M193 36.500l-10 9 12.500 3"></path>
+			<path class="pointer" d="M474 132c4 14 3 26-3 38M464 161l6.500 10.500 9-8"></path>
+		</svg>
+		<span class="hand one">You trust the root…</span>
+		<span class="hand two">…so you can<br />trust the leaf.</span>
+	</div>
+
+	<div class="pf-note pf-tape note">
+		<pre><span class="prompt" aria-hidden="true">$ </span>{note.command}</pre>
+		<pre class="out">{note.lines.join('\n')}</pre>
+		<a href="/guides/issue-and-inspect/">Run it yourself in module 3 <span aria-hidden="true">→</span></a>
+	</div>
+</div>
+
+<style>
+	/* Sizes inside the picture use container units, so the whole scene scales as one drawing. */
+	.art {
+		container-type: inline-size;
+		width: 100%;
+		max-width: 35rem;
+		margin-inline: auto;
+	}
+	.scene {
+		--u: calc(100cqw / 560);
+		position: relative;
+		aspect-ratio: 560 / 430;
+	}
+	.paper {
+		position: absolute;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: calc(172 * var(--u));
+		padding: calc(14 * var(--u)) calc(8 * var(--u)) calc(12 * var(--u));
+		border: 1px solid var(--pf-edge);
+		border-radius: 3px 7px 4px 8px / 7px 3px 8px 4px;
+		background:
+			radial-gradient(circle at 0 0, color-mix(in srgb, #d9a95a 20%, transparent), transparent 34%),
+			radial-gradient(circle at 100% 100%, color-mix(in srgb, #d9a95a 16%, transparent), transparent 30%),
+			var(--pf-card);
+		box-shadow: var(--pf-shadow);
+		text-align: center;
+		line-height: 1.25;
+	}
+	.root {
+		left: 0;
+		top: calc(6 * var(--u));
+		transform: rotate(-1.6deg);
+	}
+	.mid {
+		left: calc(194 * var(--u));
+		top: calc(98 * var(--u));
+		transform: rotate(0.9deg);
+	}
+	.leaf {
+		left: calc(387 * var(--u));
+		top: calc(190 * var(--u));
+		transform: rotate(-0.7deg);
+	}
+	.mark {
+		width: calc(88 * var(--u));
+		height: calc(88 * var(--u));
+	}
+	.title {
+		margin-top: calc(7 * var(--u));
+		font-family: var(--pf-font-display);
+		font-variation-settings: 'SOFT' 100;
+		font-size: max(0.74rem, calc(19 * var(--u)));
+		font-weight: 650;
+		letter-spacing: -0.015em;
+		white-space: nowrap;
+		color: var(--sl-color-white);
+	}
+	.sub {
+		font-size: max(0.7rem, calc(14.5 * var(--u)));
+		color: var(--pf-muted);
+	}
+	.sign {
+		display: flex;
+		flex-direction: column;
+		width: 88%;
+		margin-top: calc(6 * var(--u));
+	}
+	.name {
+		border-bottom: 1px solid var(--pf-edge);
+		font-family: var(--pf-font-hand);
+		font-size: max(0.75rem, calc(19 * var(--u)));
+		line-height: 1.2;
+		white-space: nowrap;
+		color: var(--pf-t-eap);
+	}
+	.by {
+		font-size: max(0.65rem, calc(11.5 * var(--u)));
+		color: var(--pf-muted);
+	}
+	.threads {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		fill: none;
+		stroke: var(--pf-t-eap);
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.threads circle {
+		fill: var(--pf-t-eap);
+		stroke: none;
+	}
+	.thread {
+		stroke-dasharray: 7 7;
+	}
+	.pointer {
+		stroke: var(--pf-muted);
+		stroke-width: 1.6;
+	}
+	.hand {
+		position: absolute;
+		font-family: var(--pf-font-hand);
+		font-size: max(0.82rem, calc(19 * var(--u)));
+		line-height: 1.25;
+		color: var(--sl-color-gray-1);
+	}
+	.one {
+		left: calc(230 * var(--u));
+		top: calc(26 * var(--u));
+		transform: rotate(-1.5deg);
+	}
+	.two {
+		left: calc(412 * var(--u));
+		top: calc(76 * var(--u));
+		transform: rotate(-1.5deg);
+	}
+	.note {
+		margin-top: 1.5rem;
+		padding: 1.35rem 1.1rem 1rem;
+		font-size: 0.71rem;
+	}
+	pre {
+		margin: 0;
+		font: inherit;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		color: var(--sl-color-white);
+	}
+	.out {
+		color: var(--sl-color-gray-2);
+	}
+	.prompt {
+		color: var(--pf-primary);
+		user-select: none;
+	}
+	a {
+		display: inline-block;
+		margin-top: 0.6rem;
+		font-family: var(--sl-font);
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--pf-primary);
+		text-decoration: none;
+	}
+	a:hover {
+		text-decoration: underline;
+	}
+	/* With room, the note slides under the first two papers, as if left on the same desk. */
+	@container (min-width: 32rem) {
+		.note {
+			width: calc(368 * 100cqw / 560);
+			margin-top: calc(-112 * 100cqw / 560);
+			font-size: 0.78rem;
+			transform: rotate(-0.6deg);
+		}
+	}
+</style>

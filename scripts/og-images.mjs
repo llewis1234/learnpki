@@ -3,7 +3,7 @@
 // topic, level, or minutes. Commit the new PNG files.
 //
 // The text uses the fonts installed on your machine. For the closest match to the
-// site, install Inter and JetBrains Mono first. Other fonts are fallbacks.
+// site, install Fraunces and DM Sans first. Georgia and Helvetica are the fallbacks.
 
 import { readdir, readFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -16,6 +16,7 @@ const H = 630;
 const guidesDir = new URL('../src/content/docs/guides/', import.meta.url);
 const outDir = new URL('../public/og/', import.meta.url);
 const host = new URL(SITE_URL).host;
+const logo = (await readFile(new URL('../src/assets/logo-light.svg', import.meta.url), 'utf8')).replace(/<\/?svg[^>]*>/g, '');
 
 /** Reads the simple `key: value` lines of a lesson's frontmatter. */
 function frontmatter(text) {
@@ -49,37 +50,26 @@ function wrap(text, max) {
 
 function svg({ kicker, title, meta }) {
 	const lines = wrap(title, 24).slice(0, 3);
-	const size = lines.length > 2 ? 64 : 76;
-	const titleY = 300 - ((lines.length - 1) * size * 1.1) / 2;
-	const grid = [];
-	for (let x = 0; x <= W; x += 48) grid.push(`<path d="M${x} 0V${H}"/>`);
-	for (let y = 0; y <= H; y += 48) grid.push(`<path d="M0 ${y}H${W}"/>`);
+	const size = lines.length > 2 ? 66 : 84;
+	const titleY = 348 - ((lines.length - 1) * size * 1.1) / 2;
+	const display = `font-family="Fraunces, Georgia, serif" font-weight="600"`;
+	const body = `font-family="DM Sans, Helvetica Neue, Arial, sans-serif"`;
+	// The same logo file the site header uses.
+	const mark = (x, y, scale) => `<g transform="translate(${x} ${y}) scale(${scale})">${logo}</g>`;
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-	<defs>
-		<radialGradient id="glow" cx="0.25" cy="0.3" r="0.6">
-			<stop offset="0" stop-color="#10b981" stop-opacity="0.16"/>
-			<stop offset="1" stop-color="#10b981" stop-opacity="0"/>
-		</radialGradient>
-	</defs>
-	<rect width="${W}" height="${H}" fill="#070b12"/>
-	<rect width="${W}" height="${H}" fill="url(#glow)"/>
-	<g stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1">${grid.join('')}</g>
-	<rect x="0" y="0" width="12" height="${H}" fill="#10b981"/>
-	<g transform="translate(80 64) scale(1.75)">
-		<rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#10b981" fill-opacity="0.15" stroke="#10b981" stroke-opacity="0.4"/>
-		<path d="M16 6.5 8.5 9.3v6.2c0 4.8 3.2 8.6 7.5 10 4.3-1.4 7.5-5.2 7.5-10V9.3L16 6.5Z" fill="none" stroke="#34d399" stroke-width="2" stroke-linejoin="round"/>
-		<path d="m12.4 16 2.6 2.6 4.8-5" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-	</g>
-	<text x="152" y="108" font-family="Inter, Helvetica Neue, DejaVu Sans, Arial, sans-serif" font-size="36" font-weight="700" fill="#f1f5f9">${esc(SITE_NAME)}</text>
-	<text x="80" y="${titleY - size}" font-family="JetBrains Mono, Menlo, DejaVu Sans Mono, monospace" font-size="26" fill="#34d399">${esc(kicker)}</text>
+	<rect width="${W}" height="${H}" fill="#f6efe1"/>
+	<rect x="28" y="28" width="${W - 56}" height="${H - 56}" rx="8" fill="#fefbf4" stroke="#b7a68a" stroke-width="2"/>
+	<rect x="40" y="40" width="${W - 80}" height="${H - 80}" rx="4" fill="none" stroke="#dccfb8" stroke-width="1.5"/>
+	<g opacity="0.16">${mark(840, 190, 9.6)}</g>
+	${mark(84, 78, 1.9)}
+	<text x="164" y="123" ${display} font-size="42" fill="#17283b">${esc(SITE_NAME)}</text>
+	<text x="84" y="${titleY - size * 0.92}" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="34" fill="#b5411f">${esc(kicker)}</text>
 	${lines
-		.map(
-			(l, i) =>
-				`<text x="80" y="${titleY + i * size * 1.1 + 20}" font-family="Inter, Helvetica Neue, DejaVu Sans, Arial, sans-serif" font-size="${size}" font-weight="700" fill="#f1f5f9">${esc(l)}</text>`,
-		)
+		.map((l, i) => `<text x="84" y="${titleY + i * size * 1.1 + 20}" ${display} font-size="${size}" letter-spacing="-1" fill="#17283b">${esc(l)}</text>`)
 		.join('\n\t')}
-	<text x="80" y="560" font-family="Inter, Helvetica Neue, DejaVu Sans, Arial, sans-serif" font-size="28" fill="#94a3b8">${esc(meta)}</text>
-	<text x="${W - 80}" y="560" text-anchor="end" font-family="Inter, Helvetica Neue, DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="600" fill="#34d399">${esc(host)}</text>
+	<path d="M84 498H${W - 84}" stroke="#b7a68a" stroke-width="2" stroke-dasharray="7 7"/>
+	<text x="84" y="548" ${body} font-size="28" fill="#62594b">${esc(meta)}</text>
+	<text x="${W - 84}" y="548" text-anchor="end" ${body} font-size="28" font-weight="600" fill="#b5411f">${esc(host)}</text>
 </svg>`;
 }
 

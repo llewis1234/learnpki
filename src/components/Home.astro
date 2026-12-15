@@ -1,51 +1,53 @@
 ---
 import Icon from './Icon.astro';
-import HeroTerminal from './HeroTerminal.astro';
+import HeroChain from './HeroChain.astro';
+import TrackArt from './TrackArt.astro';
 import ChainOfTrust from './ChainOfTrust.astro';
 import LabCallout from './LabCallout.astro';
 import { SITE_NAME } from '../../site.config.mjs';
 import { getLessons, tracks } from '../data/lessons';
 
-// Each track card links to the track's first module and shows how many modules it has.
+// Each track card links to the track's first module and shows its module count and total time.
 const lessons = await getLessons();
 const trackCards = tracks.map((t, i) => {
 	const items = lessons.filter((l) => l.data.track === t.name);
-	return { ...t, number: String(i + 1).padStart(2, '0'), count: items.length, href: items[0]?.href ?? '/path/' };
+	const minutes = items.reduce((sum, l) => sum + l.data.minutes, 0);
+	return { ...t, number: String(i + 1).padStart(2, '0'), count: items.length, minutes, href: items[0]?.href ?? '/path/' };
 });
-const facts = [
-	{ value: String(lessons.length), label: 'modules' },
-	{ value: String(tracks.length), label: 'tracks' },
-	{ value: 'Ubuntu 24.04', label: 'lab VM' },
-	{ value: 'Free', label: 'no account needed' },
-];
+// Rounded to the nearest half hour, for example "4½".
+const halfHours = Math.round(lessons.reduce((sum, l) => sum + l.data.minutes, 0) / 30);
+const hours = `${Math.floor(halfHours / 2)}${halfHours % 2 ? '½' : ''}`;
 ---
 
 <div class="pf-wide home not-content">
 	<section class="hero">
 		<div class="hero-copy">
-			<span class="eyebrow"><span class="pulse" aria-hidden="true"></span> Free · Open-source tools · No experience needed</span>
-			<h1 id="_top">Learn certificates by <span class="hl">building them.</span></h1>
+			<span class="slip">A field guide to public key infrastructure</span>
+			<h1 id="_top">
+				Learn certificates by <span class="hl">building them.<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9.500C60 4 190 3 297 6.500 220 6 130 7 62 11.500" /></svg></span>
+			</h1>
 			<p class="lede">
-				Whether you're curious, studying, or managing systems, {SITE_NAME} walks you from “what is a certificate?” to
-				running your own <a href="/glossary/#ca-certificate-authority">certificate authority (CA)</a>: the service that
-				signs certificates. Then you use it for mutual TLS, EAP-TLS and more, on your own machine.
+				Public key infrastructure (PKI) shouldn't feel like a dark art. {SITE_NAME} starts at “what is a certificate?” and
+				ends with your own working <a href="/glossary/#ca-certificate-authority">certificate authority (CA)</a>. You use it to
+				secure web services, Wi-Fi logins and SSH, all on your own machine.
 			</p>
 			<div class="actions">
 				<a class="pf-btn pf-btn-primary" href="/path/">Start the path <Icon name="arrow" /></a>
 				<a class="pf-btn" href="/guides/">Browse all modules</a>
 			</div>
-			<dl class="facts">
-				{
-					facts.map((f) => (
-						<div>
-							<dt>{f.label}</dt>
-							<dd>{f.value}</dd>
-						</div>
-					))
-				}
-			</dl>
+			<p class="promise">
+				<svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+					<path class="page" d="M9 8.500 33 6l3 29.500-24 3Z" />
+					<path d="M9 8.500 33 6l3 29.500-24 3ZM6.500 13l5-.5M7 19l5-.5M7.600 25l5-.5M8.200 31l5-.5M17 15l11-1.200M17.600 21l8-.8M18.200 27l6-.6" />
+					<path class="pencil" d="m25 30 13-16 3.500 3L28.500 33l-4.500 1.500Z" />
+				</svg>
+				<span>
+					No sign-up, no paywall, no tracking.<br />
+					{lessons.length} modules, about {hours} hours of hands-on work.
+				</span>
+			</p>
 		</div>
-		<HeroTerminal />
+		<HeroChain />
 	</section>
 
 	<section class="section" aria-labelledby="tracks-heading">
@@ -59,13 +61,10 @@ const facts = [
 			{
 				trackCards.map((t) => (
 					<a class="pf-card track" href={t.href} style={`--tc: ${t.color}`}>
-						<span class="track-top">
-							<span class="track-tile">
-								<Icon name={t.icon} size="1.35rem" />
-							</span>
-							<span class="track-num">Track {t.number}</span>
-						</span>
-						<h3>{t.name}</h3>
+						<TrackArt name={t.name} />
+						<h3>
+							<span class="track-num">{t.number} /</span> {t.name}
+						</h3>
 						<p class="pf-muted">{t.text}</p>
 						<ul class="tags" aria-label="Tools and topics">
 							{t.tags.map((tag) => (
@@ -77,16 +76,14 @@ const facts = [
 								Start track <Icon name="arrow" />
 							</span>
 							<span class="count">
-								{t.count} {t.count === 1 ? 'module' : 'modules'}
+								<Icon name="clock" /> {t.count} {t.count === 1 ? 'module' : 'modules'} · {t.minutes} min
 							</span>
 						</span>
 					</a>
 				))
 			}
 			<a class="track path-card" href="/path/">
-				<span class="track-tile">
-					<Icon name="route" size="1.35rem" />
-				</span>
+				<TrackArt name="path" />
 				<h3>Not sure where to start?</h3>
 				<p class="pf-muted">
 					The Learning Path puts all {lessons.length} modules in order and shows what each one needs first. It also keeps
@@ -126,101 +123,53 @@ const facts = [
 		display: grid;
 		gap: 3rem;
 		align-items: center;
-		margin-inline: calc(-1 * var(--sl-content-pad-x));
-		padding: 3.5rem var(--sl-content-pad-x);
-		position: relative;
-		isolation: isolate;
+		padding-block: 2rem 1rem;
 	}
-	/* The grid fades out toward every edge instead of ending in a hard line. */
-	.hero::before,
-	.hero::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		pointer-events: none;
-	}
-	.hero::before {
-		background-image:
-			linear-gradient(var(--pf-grid-line) 1px, transparent 1px),
-			linear-gradient(90deg, var(--pf-grid-line) 1px, transparent 1px);
-		background-size: 40px 40px;
-		-webkit-mask-image: radial-gradient(ellipse closest-side at 50% 45%, #000 30%, transparent 100%);
-		mask-image: radial-gradient(ellipse closest-side at 50% 45%, #000 30%, transparent 100%);
-	}
-	.hero::after {
-		background: radial-gradient(
-			ellipse 50% 45% at 30% 30%,
-			color-mix(in srgb, var(--pf-primary) 12%, transparent),
-			transparent 70%
-		);
-	}
-	.eyebrow {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
-		border: 1px solid color-mix(in srgb, var(--pf-primary) 30%, var(--pf-border));
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--pf-primary) 8%, var(--pf-card));
-		padding: 0.3rem 0.85rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.72rem;
-		color: var(--pf-accent-fg);
-	}
-	.pulse {
-		position: relative;
-		width: 0.5rem;
-		height: 0.5rem;
-		border-radius: 999px;
-		background: var(--pf-primary);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.pulse::after {
-			content: '';
-			position: absolute;
-			inset: 0;
-			border-radius: inherit;
-			background: inherit;
-			animation: pulse 2s ease-out infinite;
-		}
-	}
-	@keyframes pulse {
-		from {
-			opacity: 0.7;
-			transform: scale(1);
-		}
-		to {
-			opacity: 0;
-			transform: scale(2.6);
-		}
-	}
-	h1 {
-		margin-top: 1.5rem;
-		font-size: clamp(2.5rem, 6.5vw, 3.9rem);
-		font-weight: 800;
-		line-height: 1.05;
-		letter-spacing: -0.035em;
+	.slip {
+		display: inline-block;
+		border-radius: 1rem 0.8rem 1.1rem 0.9rem;
+		background: color-mix(in srgb, #d9a95a 26%, var(--sl-color-bg));
+		padding: 0.3rem 1rem 0.2rem;
+		font-family: var(--pf-font-hand);
+		font-size: 1.08rem;
 		color: var(--sl-color-white);
 	}
-	.hl {
-		background: var(--pf-gradient);
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
+	h1 {
+		margin-top: 1.25rem;
+		font-size: clamp(2.6rem, 6.2vw, 4rem);
+		font-weight: 600;
+		line-height: 1.08;
+		letter-spacing: -0.022em;
+		color: var(--sl-color-white);
+		text-wrap: balance;
 	}
-	/* Windows High Contrast and similar modes ignore background images, so show plain text there. */
-	@media (forced-colors: active) {
-		.hl {
-			background: none;
-			color: CanvasText;
-		}
+	.hl {
+		position: relative;
+		white-space: nowrap;
+		color: var(--pf-primary);
+	}
+	.hl svg {
+		position: absolute;
+		inset-inline: 0;
+		bottom: -0.14em;
+		width: 100%;
+		height: 0.17em;
+		fill: none;
+		overflow: visible;
+	}
+	.hl path {
+		stroke: currentColor;
+		stroke-width: 2.5;
+		stroke-linecap: round;
+		opacity: 0.7;
+		vector-effect: non-scaling-stroke;
 	}
 	.lede {
-		margin-top: 1.5rem;
-		max-width: 36rem;
-		font-size: 1.125rem;
-		line-height: 1.7;
-		color: var(--pf-muted);
+		margin-top: 1.75rem;
+		max-width: 35rem;
+		font-size: 1.175rem;
+		line-height: 1.65;
+		color: var(--sl-color-gray-2);
 	}
 	.lede a {
 		color: var(--sl-color-text-accent);
@@ -233,31 +182,29 @@ const facts = [
 		gap: 0.75rem;
 		margin-top: 2rem;
 	}
-	.facts {
+	.promise {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 1.25rem 2rem;
-		margin: 2.5rem 0 0;
-		padding-top: 1.5rem;
-		border-top: 1px solid var(--pf-border);
+		align-items: center;
+		gap: 0.85rem;
+		margin-top: 1.75rem;
+		font-style: italic;
+		line-height: 1.5;
+		color: var(--sl-color-gray-2);
 	}
-	.facts div {
-		display: flex;
-		flex-direction: column-reverse;
+	.promise svg {
+		flex-shrink: 0;
+		fill: none;
+		stroke: var(--pf-ink);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
-	.facts dt {
-		font-family: var(--sl-font-mono);
-		font-size: 0.7rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--pf-muted);
+	.promise .page {
+		fill: var(--pf-card);
+		stroke: none;
 	}
-	.facts dd {
-		margin: 0;
-		font-size: 1.25rem;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-		color: var(--sl-color-white);
+	.promise .pencil {
+		fill: #d9a95a;
 	}
 	.section {
 		padding: 4.5rem 0 0;
@@ -266,11 +213,10 @@ const facts = [
 		padding-bottom: 1rem;
 	}
 	.section h2 {
-		margin-top: 0.6rem;
-		font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+		margin-top: 0.15rem;
+		font-size: clamp(1.8rem, 3.6vw, 2.4rem);
 		line-height: 1.2;
-		font-weight: 700;
-		letter-spacing: -0.025em;
+		font-weight: 600;
 		color: var(--sl-color-white);
 	}
 	.intro {
@@ -295,57 +241,32 @@ const facts = [
 		.track {
 			transition:
 				transform 0.15s,
-				border-color 0.15s,
-				box-shadow 0.15s;
+				border-color 0.15s;
 		}
 		.track:hover {
-			transform: translateY(-3px);
+			transform: translateY(-2px) rotate(-0.3deg);
 		}
 	}
 	.track:hover {
-		border-color: color-mix(in srgb, var(--tc) 55%, var(--pf-border));
-		box-shadow:
-			var(--pf-shadow),
-			0 14px 32px -18px color-mix(in srgb, var(--tc) 70%, transparent);
+		border-color: var(--tc);
 	}
 	.track:focus-visible {
 		outline: 2px solid var(--tc);
 		outline-offset: 3px;
 	}
-	.track-top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-	.track-tile {
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		border: 1px solid color-mix(in srgb, var(--tc) 30%, transparent);
-		border-radius: 0.75rem;
-		background: color-mix(in srgb, var(--tc) 14%, transparent);
+	.track-num {
 		color: var(--tc);
 	}
-	.track-num {
-		border: 1px solid var(--pf-border);
-		border-radius: 999px;
-		padding: 0.15rem 0.6rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.7rem;
-		color: var(--pf-muted);
-	}
 	.track h3 {
-		margin-top: 1.1rem;
-		font-size: 1.25rem;
-		font-weight: 700;
-		letter-spacing: -0.015em;
+		margin-top: 1rem;
+		font-size: 1.45rem;
+		font-weight: 600;
 		color: var(--sl-color-white);
 	}
 	.track p {
-		margin-top: 0.5rem;
-		font-size: 0.875rem;
-		line-height: 1.65;
+		margin-top: 0.4rem;
+		font-size: 1rem;
+		line-height: 1.6;
 	}
 	.tags {
 		display: flex;
@@ -357,35 +278,29 @@ const facts = [
 	}
 	.tags li {
 		margin: 0;
-		border-radius: 0.4rem;
+		border-radius: 0.25rem;
 		background: var(--pf-secondary);
-		padding: 0.15rem 0.5rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.7rem;
+		padding: 0.1rem 0.5rem;
+		font-size: 0.82rem;
 		color: var(--pf-muted);
 	}
 	.track-btn {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
+		gap: 0.25rem 0.75rem;
 		margin-top: auto;
-		padding: 0.6rem 0.9rem;
-		border: 1px solid var(--pf-border);
-		border-radius: 0.6rem;
-		background: var(--pf-raised);
-		font-size: 0.85rem;
+		padding-top: 0.9rem;
+		border-top: 1px dashed var(--pf-edge);
+		font-size: 0.95rem;
 		font-weight: 600;
-		color: var(--sl-color-white);
+		color: var(--tc);
 	}
-	.track-btn > span:first-child {
+	.track-btn > span {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-	}
-	.track:hover .track-btn {
-		border-color: color-mix(in srgb, var(--tc) 45%, var(--pf-border));
-		color: var(--tc);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.track-btn :global(svg) {
@@ -396,17 +311,13 @@ const facts = [
 		transform: translateX(3px);
 	}
 	.count {
-		font-weight: 500;
-		font-size: 0.78rem;
+		font-weight: 400;
+		font-size: 0.875rem;
 		color: var(--pf-muted);
 	}
 	.path-card {
-		border: 1px dashed color-mix(in srgb, var(--pf-primary) 45%, var(--pf-border));
+		border: 1.5px dashed var(--pf-edge);
 		border-radius: var(--pf-radius);
-		background: color-mix(in srgb, var(--pf-primary) 5%, transparent);
-	}
-	.path-card h3 {
-		margin-top: 1.1rem;
 	}
 	.path-card p {
 		margin-bottom: 1.5rem;
@@ -424,8 +335,9 @@ const facts = [
 			grid-template-columns: repeat(3, 1fr);
 		}
 		.hero {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-			padding-block: 5rem;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+			gap: 4rem;
+			padding-block: 3.5rem 2rem;
 		}
 	}
 </style>

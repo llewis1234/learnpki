@@ -1,0 +1,186 @@
+---
+// The three marks of the chain of trust, drawn for this site: a wax seal (root), a gold foil
+// stamp (intermediate) and a ribbon rosette (leaf). Decorative: hidden from assistive tech.
+interface Props {
+	kind: 'root' | 'mid' | 'leaf';
+	size?: string;
+}
+const { kind, size = '100%' } = Astro.props;
+
+type Point = [number, number];
+/** A smooth closed outline through points placed around the centre (60, 60). */
+function outline(count: number, radius: (angle: number, i: number) => number) {
+	const pts: Point[] = Array.from({ length: count }, (_, i) => {
+		const a = (i / count) * Math.PI * 2;
+		const r = radius(a, i);
+		return [60 + r * Math.cos(a), 60 + r * Math.sin(a)];
+	});
+	const mid = (a: Point, b: Point) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
+	return (
+		`M${mid(pts[count - 1], pts[0])}` +
+		pts.map((p, i) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p, pts[(i + 1) % count])}`).join('') +
+		'Z'
+	);
+}
+// Wax spreads unevenly; foil is punched into even scallops.
+const wax = outline(40, (a) => 51 + 2.6 * Math.sin(3 * a + 0.6) + 2 * Math.sin(7 * a + 2) + 1.3 * Math.sin(11 * a));
+const foil = outline(56, (_, i) => (i % 2 ? 56 : 50));
+const rosette = outline(32, (_, i) => (i % 2 ? 33 : 28));
+const link = (angle: number) => ({ x: 39, y: 50.5, width: 42, height: 19, rx: 9.5, transform: `rotate(${angle} 60 60)` });
+---
+
+<svg class={`seal ${kind}`} width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+	{
+		kind === 'root' && (
+			<>
+				<path class="shade" d={wax} transform="translate(1.5 3.5)" />
+				<path class="wax" d={wax} />
+				<path class="shine" d="M22 41a44 44 0 0 1 31-25M62 14a45 45 0 0 1 14 3" />
+				<circle class="well" cx="60" cy="60" r="37" />
+				<path class="lip" d="M26 74a37 37 0 0 0 67 2" />
+				{/* The pressed emblem: the same two links as the logo, as a dark groove with a lit edge. */}
+				<g class="press lit" transform="translate(0 1.6)">
+					<rect {...link(45)} />
+					<rect {...link(-45)} />
+				</g>
+				<g class="press">
+					<rect {...link(45)} />
+					<rect {...link(-45)} />
+				</g>
+			</>
+		)
+	}
+	{
+		kind === 'mid' && (
+			<>
+				<path class="shade" d={foil} transform="translate(1 3)" />
+				<path class="foil" d={foil} />
+				<circle class="ring" cx="60" cy="60" r="42" />
+				<circle class="ring beads" cx="60" cy="60" r="36.5" />
+				<circle class="disc" cx="60" cy="60" r="31" />
+				{/* A hand stamp */}
+				<g class="stamp" transform="rotate(14 60 60)">
+					<path d="M54.5 62c.8-5-3.500-8-3.500-13a9 9 0 0 1 18 0c0 5-4.300 8-3.500 13Z" />
+					<path d="M44 70c0-5 3-8 8-8h16c5 0 8 3 8 8Z" />
+					<path d="M44 75.500h32" />
+				</g>
+			</>
+		)
+	}
+	{
+		kind === 'leaf' && (
+			<>
+				<path class="sheet" d="M14 24.500 105 22l1.500 62L15 86.500Z" />
+				<path class="rule" d="m21 31 78-2 1 48-78 2Z" />
+				<path class="ink" d="M42 41h37M32 51h56M32 59h40" />
+				<path class="ink thin" d="M31 71c4-7 6-6 5-1s3 2 5-1 3-2 4 0 4 0 9-1" />
+				<path class="ribbon" d="m71 80-7 30 10-4 6 9 6-31ZM88 84l5 31 7-8 9 4-8-32Z" />
+				<g transform="translate(47 37) scale(.66)">
+					<path class="rosette" d={rosette} />
+					<circle class="rosette-in" cx="60" cy="60" r="18" />
+					<path class="tick" d="m51 60.500 6 6 12-13" />
+				</g>
+			</>
+		)
+	}
+</svg>
+
+<style>
+	/* Physical materials keep their own colours in both themes. */
+	.seal {
+		display: block;
+		overflow: visible;
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.shade {
+		fill: rgb(60 30 10 / 0.28);
+	}
+	.wax {
+		fill: #bf4426;
+		stroke: #8b2a14;
+		stroke-width: 1.5;
+	}
+	.shine {
+		stroke: #ee9a7c;
+		stroke-width: 3.5;
+		opacity: 0.8;
+	}
+	.well {
+		fill: #ad3a1f;
+		stroke: #83260f;
+		stroke-width: 2;
+	}
+	.lip {
+		stroke: #e07e5e;
+		stroke-width: 2.2;
+		opacity: 0.75;
+	}
+	.press {
+		stroke: #78220d;
+		stroke-width: 4.5;
+	}
+	.press.lit {
+		stroke: #dd7a59;
+	}
+	.foil {
+		fill: #e0a546;
+		stroke: #a46a17;
+		stroke-width: 1.5;
+	}
+	.ring {
+		stroke: #a46a17;
+		stroke-width: 1.3;
+	}
+	.beads {
+		stroke-width: 3;
+		stroke-dasharray: 0.1 5.63;
+	}
+	.disc {
+		fill: #f3cf8b;
+		stroke: #a46a17;
+		stroke-width: 1.3;
+	}
+	.stamp path {
+		fill: #c98527;
+		stroke: #6f430a;
+		stroke-width: 2.2;
+	}
+	.sheet {
+		fill: #f3ead7;
+		stroke: #2b3b4c;
+		stroke-width: 2;
+	}
+	.rule {
+		stroke: #c9a15d;
+		stroke-width: 1.5;
+	}
+	.ink {
+		stroke: #54677a;
+		stroke-width: 2.4;
+	}
+	.ink.thin {
+		stroke: #2b3b4c;
+		stroke-width: 1.6;
+	}
+	.ribbon {
+		fill: #c24c2c;
+		stroke: #7b2611;
+		stroke-width: 1.6;
+	}
+	.rosette {
+		fill: #cf5633;
+		stroke: #7b2611;
+		stroke-width: 2.4;
+	}
+	.rosette-in {
+		fill: #f3cf8b;
+		stroke: #7b2611;
+		stroke-width: 2;
+	}
+	.tick {
+		stroke: #7b2611;
+		stroke-width: 4;
+	}
+</style>

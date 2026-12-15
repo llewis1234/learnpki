@@ -32,13 +32,15 @@ export default defineConfig({
 			},
 			favicon: '/favicon.svg',
 			customCss: [
-				'@fontsource-variable/inter',
+				'@fontsource-variable/dm-sans',
+				'@fontsource-variable/fraunces/soft.css',
+				'@fontsource/kalam/latin-400.css',
 				'@fontsource-variable/jetbrains-mono',
 				'./src/styles/custom.css',
 			],
 			expressiveCode: {
-				themes: ['github-dark'],
-				useStarlightDarkModeSwitch: false,
+				// Ink on tinted paper in light mode, and the same inks on warm brown in dark mode.
+				themes: ['vitesse-dark', 'vitesse-light'],
 				useStarlightUiThemeColors: false,
 				// Wrap long expected-output lines (fingerprints, key IDs); keep commands on one line so they scroll.
 				defaultProps: {
@@ -46,10 +48,26 @@ export default defineConfig({
 					overridesByLang: { 'sh,bash,shell,powershell,nginx': { wrap: false } },
 				},
 				styleOverrides: {
-					frames: { editorActiveTabIndicatorTopColor: 'transparent' },
-					borderRadius: '0.75rem',
+					codeBackground: ({ theme }) => (theme.type === 'dark' ? '#28211a' : '#f6eedf'),
+					borderColor: 'var(--pf-border)',
+					borderRadius: '0.375rem',
+					frames: {
+						frameBoxShadowCssValue: 'var(--pf-shadow)',
+						editorActiveTabIndicatorTopColor: 'transparent',
+						editorActiveTabIndicatorBottomColor: 'transparent',
+						editorActiveTabBackground: 'var(--pf-raised)',
+						editorActiveTabForeground: 'var(--pf-muted)',
+						editorTabBarBackground: 'var(--pf-raised)',
+						editorTabBarBorderBottomColor: 'var(--pf-border)',
+						terminalBackground: ({ theme }) => (theme.type === 'dark' ? '#28211a' : '#f6eedf'),
+						terminalTitlebarBackground: 'var(--pf-raised)',
+						terminalTitlebarForeground: 'var(--pf-muted)',
+						terminalTitlebarBorderBottomColor: 'var(--pf-border)',
+						// No window buttons: these are printed listings, not app windows.
+						terminalTitlebarDotsOpacity: '0',
+					},
 					codeFontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
-					uiFontFamily: "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
+					uiFontFamily: "'DM Sans Variable', ui-sans-serif, system-ui, sans-serif",
 				},
 			},
 			plugins: [starlightLinksValidator()],
@@ -60,6 +78,7 @@ export default defineConfig({
 			social: [{ icon: 'github', label: 'GitHub', href: REPO_URL }],
 			components: {
 				Header: './src/components/Header.astro',
+				ThemeProvider: './src/components/ThemeProvider.astro',
 				PageTitle: './src/components/PageTitle.astro',
 				Footer: './src/components/Footer.astro',
 			},

@@ -1,0 +1,111 @@
+---
+// Track illustrations, drawn for this site. Each one is an ink line drawing over flat colour that
+// sits slightly off the lines, like a two-colour print. Decorative: hidden from assistive tech.
+//
+// Classes: `a` is the track's own ink as a fill, `b` is sand, `p` is paper, `l` is a line.
+const art = {
+	// A hand stamp over a fresh wax seal
+	Core: `
+		<path class="a" d="M22 63c0-7 8-5 13-9s11-3 17 0 14 1 16 8-2 12-9 13-9 6-17 4-20-4-20-16Z"/>
+		<path class="l" d="M19 61c0-7 8-5 13-9s11-3 17 0 14 1 16 8-2 12-9 13-9 6-17 4-20-4-20-16Z"/>
+		<ellipse class="l thin" cx="42" cy="64" rx="13" ry="7.500"/>
+		<g transform="rotate(24 80 36)">
+			<path class="b" d="M75 41c1-8-5-11-5-18a12 12 0 0 1 24 0c0 7-6 10-5 18ZM61 56c0-8 4-13 11-13h20c7 0 11 5 11 13Z"/>
+			<path class="l" d="M73 39c1-8-5-11-5-18a12 12 0 0 1 24 0c0 7-6 10-5 18M59 53c0-8 4-13 11-13h20c7 0 11 5 11 13Z"/>
+			<path class="l" d="M60 59h42M74 18c1-3 3-4 6-4"/>
+		</g>`,
+	// Two parties show each other a certificate
+	mTLS: `
+		<g transform="rotate(-9 32 48)">
+			<path class="a" d="M15 25h36v46H15z"/><path class="p" d="M12 22h36v46H12z"/><path class="l" d="M12 22h36v46H12zM19 31h22M19 38h16"/>
+			<circle class="a" cx="31" cy="54" r="7"/><circle class="l" cx="30" cy="53" r="7"/>
+		</g>
+		<g transform="rotate(8 94 48)">
+			<path class="b" d="M78 27h36v46H78z"/><path class="p" d="M75 24h36v46H75z"/><path class="l" d="M75 24h36v46H75zM82 33h22M82 40h16"/>
+			<circle class="b" cx="94" cy="56" r="7"/><circle class="l" cx="93" cy="55" r="7"/>
+		</g>
+		<path class="l" d="M47 13c9-7 23-7 31 1M79 6.500 78.500 14.500 70.500 14M78 79c-9 7-23 7-31-1M46 86.500l.5-8.500 8 .8"/>`,
+	// A network access point and its signal
+	'EAP-TLS': `
+		<path class="a" d="M29 59h72v20H29z"/>
+		<path class="p" d="M26 56h72v20H26z"/>
+		<path class="l" d="M26 56h72v20H26zM36 76v6M88 76v6M36 56 31 30M88 56l5-26"/>
+		<circle class="a" cx="31" cy="28" r="3.500"/><circle class="a" cx="93" cy="28" r="3.500"/>
+		<circle class="l" cx="31" cy="27" r="3.500"/><circle class="l" cx="93" cy="27" r="3.500"/>
+		<path class="l" d="M37 66h.1M45 66h.1M53 66h.1M72 66h16"/>
+		<path class="l hue" d="M52 41a15 15 0 0 1 20 0M45 32a26 26 0 0 1 34 0M38 22.500a37 37 0 0 1 48 0"/>
+		<circle class="a" cx="62" cy="48" r="3"/>`,
+	// An hourglass inside a renewal loop
+	Operate: `
+		<path class="b" d="M49 25h32v5H49zM49 67h32v5H49z"/>
+		<path class="a" d="M58 43h15l-7 7ZM54 67c2-8 7-10 11-13 4 3 10 5 11 13Z"/>
+		<path class="l" d="M47 23h32v5H47zM47 65h32v5H47zM51 28c0 11 9 13 9 18.500S51 54 51 65M75 28c0 11-9 13-9 18.500S75 54 75 65M63 48v12"/>
+		<path class="l hue" d="M36 70A36 36 0 0 1 63 10.500c8 0 15 2.500 21 7M85 7.500 85 18.500 74 19M90 23a36 36 0 0 1-27 60c-8 0-15-2.500-21-7M41 86.500V75.500l11-.5"/>`,
+	// A key with a paper tag
+	SSH: `
+		<g transform="rotate(-28 50 42)">
+			<circle class="b" cx="31" cy="44" r="16"/><path class="b" d="M47 40h52v8H47zM83 48h7v10h-7zM93 48h6v7h-6z"/>
+			<path class="l" d="M44.500 37.500A16 16 0 1 0 44.500 46H80v10h7V46h3v7h7V37.500Z"/>
+			<circle class="p" cx="26" cy="42" r="5.500"/><circle class="l" cx="26" cy="42" r="5.500"/>
+		</g>
+		<path class="l thin" d="M33 58c3 8 12 3 19 5"/>
+		<g transform="rotate(10 76 70)">
+			<path class="a" d="M55 69l10-11h42v22H65Z"/><path class="p" d="M52 66l10-11h42v22H62Z"/><path class="l" d="M52 66l10-11h42v22H62Z"/>
+			<circle class="l thin" cx="61" cy="66" r="2"/><path class="l" d="m71 60.500 6 5.500-6 5.500M82 72h11"/>
+		</g>`,
+	// A folded map with a route
+	path: `
+		<path class="b" d="m18 23 30-9 30 9 30-9v57l-30 9-30-9-30 9Z"/>
+		<path class="p" d="m15 20 30-9 30 9 30-9v57l-30 9-30-9-30 9Z"/>
+		<path class="l" d="m15 20 30-9 30 9 30-9v57l-30 9-30-9-30 9Z"/>
+		<path class="l thin" d="M45 11v57M75 20v57"/>
+		<path class="l hue dash" d="M26 62c4-14 14-4 20-14s4-19 14-18 6 18 15 18 8-11 12-17"/>
+		<path class="l hue" d="m84 20 10 9M94 19l-9 11"/>
+		<circle class="a" cx="26" cy="63" r="3.500"/>`,
+} as const;
+
+interface Props {
+	name: keyof typeof art;
+	class?: string;
+}
+const { name, class: className } = Astro.props;
+// Where each drawing starts, so its left edge lines up with the text below it.
+const left = { Core: 18, mTLS: 8, 'EAP-TLS': 25, Operate: 26, SSH: 14, path: 14 }[name];
+---
+
+<svg class:list={['track-art', className]} viewBox={`${left} 0 124 92`} aria-hidden="true" focusable="false" set:html={art[name]} />
+
+<style is:global>
+	.track-art {
+		display: block;
+		width: 7.75rem;
+		height: 5.75rem;
+		fill: none;
+		overflow: visible;
+	}
+	.track-art .a {
+		fill: color-mix(in srgb, var(--tc, var(--pf-primary)) 62%, var(--pf-card));
+	}
+	.track-art .b {
+		fill: color-mix(in srgb, #d9a95a 68%, var(--pf-card));
+	}
+	.track-art .p {
+		fill: var(--pf-card);
+	}
+	.track-art .l {
+		stroke: var(--pf-ink);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.track-art .thin {
+		stroke-width: 1.3;
+	}
+	.track-art .hue {
+		stroke: var(--tc, var(--pf-primary));
+		stroke-width: 2.6;
+	}
+	.track-art .dash {
+		stroke-dasharray: 5 5;
+	}
+</style>

@@ -102,7 +102,7 @@ const markerId = `pf-arrow-${kind}`;
 		{
 			boxes.map((b) => (
 				<g>
-					<rect x={b.x} y={b.y} width={b.w} height={b.h} rx="10" class={b.accent ? 'box accent' : 'box'} />
+					<rect x={b.x} y={b.y} width={b.w} height={b.h} rx="3" class={b.accent ? 'box accent' : 'box'} />
 					<text x={b.x + b.w / 2} y={b.y + (b.sub ? b.h / 2 - 4 : b.h / 2 + 5)} class="title">
 						{b.title}
 					</text>
@@ -145,7 +145,7 @@ const markerId = `pf-arrow-${kind}`;
 	}
 	.box {
 		fill: var(--pf-card);
-		stroke: var(--pf-border);
+		stroke: var(--pf-edge);
 		stroke-width: 1.5;
 	}
 	.box.accent {
@@ -155,7 +155,8 @@ const markerId = `pf-arrow-${kind}`;
 	.title {
 		fill: var(--sl-color-white);
 		font-family: var(--pf-font-display);
-		font-size: 14px;
+		font-variation-settings: 'SOFT' 100;
+		font-size: 15px;
 		font-weight: 600;
 	}
 	.sub {
@@ -169,10 +170,10 @@ const markerId = `pf-arrow-${kind}`;
 		font-weight: 600;
 	}
 	.line {
-		stroke: var(--pf-primary);
+		stroke: var(--pf-t-eap);
 		stroke-width: 1.5;
 	}
 	.fill-primary {
-		fill: var(--pf-primary);
+		fill: var(--pf-t-eap);
 	}
 </style>

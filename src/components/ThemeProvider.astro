@@ -1,0 +1,14 @@
+---
+// The paper look is the main design, so a first visit starts in light mode. The theme switch still
+// offers Dark and Auto, and a saved choice always wins. Starlight stores '' for Auto.
+import Default from '@astrojs/starlight/components/ThemeProvider.astro';
+---
+
+<script is:inline>
+	try {
+		if (localStorage.getItem('starlight-theme') === null) localStorage.setItem('starlight-theme', 'light');
+	} catch {
+		/* Storage can be unavailable. Starlight then follows the system theme. */
+	}
+</script>
+<Default />

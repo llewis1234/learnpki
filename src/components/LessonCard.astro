@@ -19,8 +19,7 @@ const needs = data.requires.length ? `Needs module${data.requires.length > 1 ? '
 		<span class="module">Module {String(data.module).padStart(2, '0')}</span>
 		<span class="status">
 			<Icon name="circle" class="todo" size="1.25rem" />
-			<Icon name="check-circle" class="done" size="1.25rem" />
-			<span class="sr-only done">Completed</span>
+			<span class="done">Completed</span>
 		</span>
 	</span>
 	<span class="title">{data.title}</span>
@@ -48,7 +47,7 @@ const needs = data.requires.length ? `Needs module${data.requires.length > 1 ? '
 	}
 	.lesson-card:hover {
 		transform: translateY(-2px);
-		border-color: color-mix(in oklab, var(--pf-primary) 40%, transparent);
+		border-color: var(--pf-primary);
 	}
 	.top {
 		display: flex;
@@ -56,32 +55,38 @@ const needs = data.requires.length ? `Needs module${data.requires.length > 1 ? '
 		align-items: center;
 	}
 	.module {
-		font-family: var(--sl-font-mono);
-		font-size: 0.75rem;
+		font-size: 0.9rem;
+		font-weight: 600;
 		color: var(--pf-primary);
 	}
 	.status {
 		display: inline-flex;
-		color: var(--pf-border);
+		color: var(--pf-edge);
 	}
 	.status .done,
 	.lesson-card[data-done] .todo {
 		display: none;
 	}
-	.lesson-card[data-done] .status .done:not(.sr-only) {
+	/* A rubber stamp */
+	.lesson-card[data-done] .status .done {
 		display: block;
+		border: 2px solid currentColor;
+		border-radius: 0.25rem;
+		padding: 0 0.45rem;
+		font-size: 0.85rem;
+		font-weight: 700;
+		line-height: 1.5;
 		color: var(--pf-success);
-	}
-	.lesson-card[data-done] .sr-only.done {
-		display: inline;
+		transform: rotate(-4deg);
 	}
 	.title {
 		margin-top: 0.5rem;
 		font-family: var(--pf-font-display);
-		font-size: 1.125rem;
+		font-variation-settings: 'SOFT' 100;
+		font-size: 1.3rem;
 		font-weight: 600;
-		line-height: 1.3;
-		letter-spacing: -0.02em;
+		line-height: 1.25;
+		letter-spacing: -0.012em;
 		color: var(--sl-color-white);
 	}
 	.lesson-card:hover .title {
@@ -89,13 +94,13 @@ const needs = data.requires.length ? `Needs module${data.requires.length > 1 ? '
 	}
 	.needs {
 		margin-top: 0.75rem;
-		font-size: 0.8rem;
+		font-size: 0.875rem;
 		color: var(--pf-muted);
 	}
 	.summary {
 		flex: 1;
 		margin-top: 0.35rem;
-		font-size: 0.875rem;
+		font-size: 0.97rem;
 		line-height: 1.6;
 		color: var(--pf-muted);
 	}

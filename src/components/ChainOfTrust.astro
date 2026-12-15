@@ -2,12 +2,11 @@
 // Chain-of-trust explorer on the home page. Pick a certificate to see what it is and where it lives in the lab.
 // The first panel shows from the start, so nothing jumps when the script runs.
 // Without JavaScript, the <noscript> style shows every panel, one after the other.
-import Icon from './Icon.astro';
+import Seal from './Seal.astro';
 
 const nodes = [
 	{
 		id: 'root',
-		icon: 'shield-check',
 		title: 'Root CA',
 		tag: 'Trust anchor',
 		subject: 'Lab CA Root CA',
@@ -20,7 +19,6 @@ const nodes = [
 	},
 	{
 		id: 'mid',
-		icon: 'layers',
 		title: 'Intermediate CA',
 		tag: 'Issuing CA',
 		subject: 'Lab CA Intermediate CA',
@@ -33,7 +31,6 @@ const nodes = [
 	},
 	{
 		id: 'leaf',
-		icon: 'certificate',
 		title: 'Leaf certificate',
 		tag: 'Server',
 		subject: 'web.example.com',
@@ -69,7 +66,7 @@ const nodes = [
 						disabled
 					>
 						<span class="tile">
-							<Icon name={n.icon} size="1.25rem" />
+							<Seal kind={n.id} />
 						</span>
 						<span class="text">
 							<span class="title">{n.title}</span>
@@ -193,7 +190,7 @@ const nodes = [
 		box-shadow: var(--pf-shadow);
 	}
 	.node.mid {
-		--c: var(--pf-t-mtls);
+		--c: var(--pf-t-ops);
 	}
 	.node.leaf {
 		--c: var(--pf-t-eap);
@@ -207,7 +204,6 @@ const nodes = [
 	}
 	.ready .node[aria-selected='true'] {
 		border-color: var(--c);
-		background: color-mix(in srgb, var(--c) 8%, var(--pf-card));
 		box-shadow:
 			var(--pf-shadow),
 			0 0 0 1px var(--c);
@@ -217,14 +213,9 @@ const nodes = [
 		outline-offset: 3px;
 	}
 	.tile {
-		display: grid;
 		flex-shrink: 0;
-		place-items: center;
-		width: 2.5rem;
-		height: 2.5rem;
-		border-radius: 0.65rem;
-		background: color-mix(in srgb, var(--c) 15%, transparent);
-		color: var(--c);
+		width: 3rem;
+		height: 3rem;
 	}
 	.text {
 		display: flex;
@@ -233,6 +224,9 @@ const nodes = [
 		min-width: 0;
 	}
 	.title {
+		font-family: var(--pf-font-display);
+		font-variation-settings: 'SOFT' 100;
+		font-size: 1.1rem;
 		font-weight: 600;
 		color: var(--sl-color-white);
 	}
@@ -246,30 +240,24 @@ const nodes = [
 	}
 	.tag {
 		flex-shrink: 0;
-		border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
-		border-radius: 999px;
-		padding: 0.1rem 0.55rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.68rem;
+		font-size: 0.85rem;
+		font-weight: 500;
 		color: var(--c);
 	}
 	.link {
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		height: 2.25rem;
-		padding-inline-start: 2.2rem;
+		height: 2.5rem;
+		padding-inline-start: 2.45rem;
 	}
 	.line {
-		width: 2px;
 		height: 100%;
-		background: linear-gradient(var(--pf-border), var(--pf-primary), var(--pf-border));
+		border-inline-start: 2px dashed var(--pf-t-eap);
 	}
 	.label {
-		font-family: var(--sl-font-mono);
-		font-size: 0.7rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-family: var(--pf-font-hand);
+		font-size: 1.05rem;
 		color: var(--pf-muted);
 	}
 	.panels {
@@ -288,7 +276,7 @@ const nodes = [
 		align-items: center;
 		gap: 0.6rem;
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: 1.4rem;
 		font-weight: 600;
 		color: var(--sl-color-white);
 	}
@@ -299,16 +287,16 @@ const nodes = [
 		background: var(--pf-t-core);
 	}
 	.dot.mid {
-		background: var(--pf-t-mtls);
+		background: var(--pf-t-ops);
 	}
 	.dot.leaf {
 		background: var(--pf-t-eap);
 	}
 	.role {
 		margin: 0.75rem 0 0;
-		font-size: 0.9rem;
+		font-size: 1rem;
 		line-height: 1.65;
-		color: var(--pf-muted);
+		color: var(--sl-color-gray-2);
 	}
 	dl {
 		display: grid;
@@ -319,15 +307,12 @@ const nodes = [
 		min-width: 0;
 	}
 	dt {
-		font-family: var(--sl-font-mono);
-		font-size: 0.68rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-size: 0.85rem;
 		color: var(--pf-muted);
 	}
 	dd {
 		margin: 0.2rem 0 0;
-		font-size: 0.9rem;
+		font-size: 1rem;
 		font-weight: 500;
 		color: var(--sl-color-white);
 		overflow-wrap: anywhere;
@@ -337,31 +322,28 @@ const nodes = [
 	}
 	.inspect {
 		margin-top: 1.25rem;
-		border: 1px solid #1e293b;
-		border-radius: 0.6rem;
-		background: var(--pf-terminal);
+		border: 1px solid var(--pf-border);
+		border-radius: 0.25rem;
+		background: var(--pf-note);
 		padding: 0.75rem 0.9rem;
 	}
 	.inspect-label {
 		display: block;
-		margin-bottom: 0.3rem;
-		font-family: var(--sl-font-mono);
-		font-size: 0.68rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: #94a3b8;
+		margin-bottom: 0.2rem;
+		font-size: 0.85rem;
+		color: var(--pf-muted);
 	}
 	.inspect code {
 		background: none;
 		padding: 0;
 		font-size: 0.8rem;
-		color: #e2e8f0;
+		color: var(--sl-color-white);
 		overflow-wrap: anywhere;
 	}
 	.more {
 		display: inline-block;
 		margin-top: 1.25rem;
-		font-size: 0.875rem;
+		font-size: 1rem;
 		font-weight: 600;
 		color: var(--sl-color-text-accent);
 		text-decoration: none;
